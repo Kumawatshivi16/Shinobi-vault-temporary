@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shinobi's Vault – Get Your Relics Now!!</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;700&family=Dancing+Script:wght@600&family=Noto+Serif+JP:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #A50000;
+    --red-dark: #7a0000;
+    --red-deep: #3d0000;
+    --gold: #C8D400;
+    --gold-dim: #9ea800;
+    --gold-glow: rgba(200,212,0,0.3);
+    --cream: #fff8e1;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--red-dark);
+    color: var(--gold);
+    font-family: 'Cinzel', serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ── CUSTOM CURSOR ── */
+  .cursor {
+    width: 14px; height: 14px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .2s, height .2s, background .2s;
+  }
+  body:hover .cursor { background: var(--gold-glow); }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 0; opacity: .5;
+  }
+
+  /* ── NAVBAR ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1rem 3rem;
+    background: linear-gradient(to bottom, rgba(61,0,0,0.95), transparent);
+    backdrop-filter: blur(4px);
+  }
+  .nav-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem; letter-spacing: 2px;
+    color: var(--gold);
+    text-decoration: none;
+  }
+  .nav-logo span { color: #fff; }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--gold); text-decoration: none;
+    font-size: .75rem; letter-spacing: 3px; text-transform: uppercase;
+    position: relative; padding-bottom: 4px;
+    transition: color .3s;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 0; left: 0;
+    width: 0; height: 1px; background: var(--gold);
+    transition: width .3s;
+  }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ── HERO ── */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at center, #8b0000 0%, #3d0000 60%, #1a0000 100%);
+  }
+
+  /* Rotating rings decoration */
+  .hero-rings {
+    position: absolute;
+    width: 700px; height: 700px;
+    border: 1px solid rgba(200,212,0,0.08);
+    border-radius: 50%;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    animation: spinRing 30s linear infinite;
+  }
+  .hero-rings:nth-child(2) { width: 550px; height: 550px; animation-duration: 20s; animation-direction: reverse; border-color: rgba(200,212,0,0.12); }
+  .hero-rings:nth-child(3) { width: 400px; height: 400px; animation-duration: 15s; border-color: rgba(200,212,0,0.06); }
+  @keyframes spinRing { to { transform: translate(-50%,-50%) rotate(360deg); } }
+
+  /* Vertical Japanese text decoration */
+  .jp-deco {
+    position: absolute;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 5rem; font-weight: 700;
+    color: rgba(200,212,0,0.04);
+    writing-mode: vertical-rl;
+    letter-spacing: 1rem;
+    top: 10%; right: 5%;
+    user-select: none;
+  }
+  .jp-deco-left {
+    position: absolute;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 5rem; font-weight: 700;
+    color: rgba(200,212,0,0.04);
+    writing-mode: vertical-rl;
+    letter-spacing: 1rem;
+    top: 10%; left: 5%;
+    user-select: none;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    animation: fadeUp 1s ease both;
+  }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+
+  .hero-tagline {
+    font-size: .7rem; letter-spacing: 6px; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 1.5rem;
+    animation: fadeUp 1s .2s ease both;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    line-height: 1.1;
+    text-shadow: 0 0 60px var(--gold-glow), 0 0 120px rgba(200,212,0,0.15);
+    animation: fadeUp 1s .4s ease both;
+    margin-bottom: .5rem;
+  }
+  .hero-title .vault { color: #fff; }
+
+  .hero-sub {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.2rem, 3vw, 2rem);
+    color: var(--gold-dim);
+    animation: fadeUp 1s .6s ease both;
+    margin-bottom: 3rem;
+  }
+
+  .hero-cta {
+    display: inline-flex; gap: 1rem;
+    animation: fadeUp 1s .8s ease both;
+  }
+  .btn {
+    padding: .85rem 2.5rem;
+    font-family: 'Cinzel', serif;
+    font-size: .75rem; letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: all .3s;
+  }
+  .btn-primary {
+    background: var(--gold); color: var(--red-dark);
+    font-weight: 700;
+    box-shadow: 0 0 30px var(--gold-glow);
+  }
+  .btn-primary:hover { background: #e8f000; transform: translateY(-2px); box-shadow: 0 0 50px rgba(200,212,0,0.5); }
+  .btn-outline {
+    background: transparent; color: var(--gold);
+    border: 1px solid var(--gold);
+  }
+  .btn-outline:hover { background: rgba(200,212,0,0.1); transform: translateY(-2px); }
+
+  /* Scroll indicator */
+  .scroll-ind {
+    position: absolute; bottom: 2rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: .5rem;
+    font-size: .6rem; letter-spacing: 3px; color: var(--gold-dim);
+    animation: bob 2s ease-in-out infinite;
+  }
+  .scroll-ind::after {
+    content: ''; width: 1px; height: 50px;
+    background: linear-gradient(to bottom, var(--gold-dim), transparent);
+  }
+  @keyframes bob { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(8px); } }
+
+  /* ── SECTION BASE ── */
+  section { position: relative; z-index: 1; }
+
+  .section-header {
+    text-align: center; margin-bottom: 4rem;
+  }
+  .section-label {
+    font-size: .65rem; letter-spacing: 5px; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: 1rem; display: block;
+  }
+  .section-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    text-shadow: 0 0 40px var(--gold-glow);
+  }
+  .divider {
+    width: 60px; height: 2px; background: var(--gold);
+    margin: 1.5rem auto 0;
+    position: relative;
+  }
+  .divider::before, .divider::after {
+    content: ''; position: absolute; top: 50%;
+    width: 6px; height: 6px;
+    border: 1px solid var(--gold);
+    transform: translateY(-50%) rotate(45deg);
+    background: var(--red-dark);
+  }
+  .divider::before { left: -10px; }
+  .divider::after { right: -10px; }
+
+  /* ── FEATURED / CATEGORIES ── */
+  #categories {
+    padding: 8rem 3rem;
+    background: linear-gradient(to bottom, var(--red-dark), var(--red-deep));
+  }
+
+  .cat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 2rem; max-width: 1200px; margin: 0 auto;
+  }
+
+  .cat-card {
+    border: 1px solid rgba(200,212,0,0.2);
+    padding: 2.5rem 2rem;
+    position: relative; overflow: hidden;
+    cursor: pointer;
+    transition: border-color .3s, transform .3s;
+    background: rgba(0,0,0,0.2);
+  }
+  .cat-card::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,212,0,0.07) 0%, transparent 60%);
+    opacity: 0; transition: opacity .3s;
+  }
+  .cat-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+  .cat-card:hover::before { opacity: 1; }
+
+  .cat-icon {
+    font-size: 2.5rem; margin-bottom: 1.5rem; display: block;
+    filter: drop-shadow(0 0 10px var(--gold-glow));
+  }
+  .cat-name {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.1rem; margin-bottom: .75rem;
+  }
+  .cat-desc {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .85rem; color: var(--gold-dim); line-height: 1.7;
+    font-weight: 300;
+  }
+  .cat-corner {
+    position: absolute; bottom: 1rem; right: 1rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2.5rem; font-weight: 700;
+    color: rgba(200,212,0,0.05);
+    user-select: none;
+  }
+
+  /* ── FEATURED PRODUCTS ── */
+  #products {
+    padding: 8rem 3rem;
+    background: radial-gradient(ellipse at top, #6b0000, #3d0000 70%);
+  }
+
+  .products-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2rem; max-width: 1200px; margin: 0 auto 3rem;
+  }
+
+  .product-card {
+    background: rgba(0,0,0,0.3);
+    border: 1px solid rgba(200,212,0,0.15);
+    position: relative; overflow: hidden;
+    transition: all .3s;
+    cursor: pointer;
+  }
+  .product-card:hover { border-color: var(--gold); transform: translateY(-6px); box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 30px var(--gold-glow); }
+
+  .product-img {
+    width: 100%; height: 200px;
+    background: linear-gradient(135deg, #4a0000, #1a0000);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 4rem;
+    position: relative; overflow: hidden;
+  }
+  .product-img::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.5));
+  }
+  .product-badge {
+    position: absolute; top: 1rem; left: 1rem;
+    background: var(--gold); color: var(--red-dark);
+    font-size: .6rem; font-weight: 700; letter-spacing: 2px;
+    padding: .3rem .7rem; z-index: 2;
+  }
+  .product-info { padding: 1.5rem; }
+  .product-series {
+    font-size: .6rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold-dim); margin-bottom: .5rem;
+  }
+  .product-name {
+    font-family: 'Cinzel', serif; font-size: 1rem; font-weight: 700;
+    margin-bottom: 1rem; line-height: 1.4;
+  }
+  .product-footer {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .product-price {
+    font-size: 1.3rem; font-weight: 700;
+    text-shadow: 0 0 20px var(--gold-glow);
+  }
+  .product-condition {
+    font-size: .65rem; letter-spacing: 2px;
+    color: var(--gold-dim); border: 1px solid rgba(200,212,0,0.3);
+    padding: .2rem .6rem;
+  }
+
+  .view-all-wrap { text-align: center; }
+
+  /* ── WHY US ── */
+  #why {
+    padding: 8rem 3rem;
+    background: linear-gradient(to bottom, var(--red-deep), var(--red-dark));
+  }
+
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 3rem; max-width: 1000px; margin: 0 auto;
+    text-align: center;
+  }
+  .why-item { position: relative; }
+  .why-num {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 4rem; color: rgba(200,212,0,0.07);
+    position: absolute; top: -1rem; left: 50%;
+    transform: translateX(-50%);
+    user-select: none;
+  }
+  .why-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+  .why-title {
+    font-family: 'Cinzel', serif; font-size: 1rem;
+    font-weight: 700; margin-bottom: .75rem;
+  }
+  .why-text {
+    font-family: 'Noto Serif JP', serif; font-size: .85rem;
+    color: var(--gold-dim); line-height: 1.8; font-weight: 300;
+  }
+
+  /* ── MARQUEE ── */
+  .marquee-wrap {
+    padding: 1.5rem 0;
+    background: var(--gold);
+    overflow: hidden;
+  }
+  .marquee-track {
+    display: flex; gap: 3rem;
+    animation: marquee 20s linear infinite;
+    white-space: nowrap;
+  }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .marquee-item {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: .7rem; letter-spacing: 4px;
+    color: var(--red-dark); font-weight: 700;
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+  .marquee-dot { color: var(--red); margin: 0 1rem; }
+
+  /* ── NEWSLETTER ── */
+  #newsletter {
+    padding: 8rem 3rem;
+    background: radial-gradient(ellipse at center, #8b0000, #3d0000 80%);
+    text-align: center;
+  }
+  .newsletter-inner { max-width: 600px; margin: 0 auto; }
+  .newsletter-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 3rem; color: rgba(200,212,0,0.1);
+    margin-bottom: -1.5rem; font-weight: 700;
+  }
+  .newsletter-title {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+    margin-bottom: 1rem;
+    text-shadow: 0 0 40px var(--gold-glow);
+  }
+  .newsletter-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .9rem; color: var(--gold-dim); line-height: 1.7;
+    margin-bottom: 2.5rem; font-weight: 300;
+  }
+  .newsletter-form {
+    display: flex; gap: 0;
+    border: 1px solid var(--gold);
+    max-width: 480px; margin: 0 auto;
+  }
+  .newsletter-form input {
+    flex: 1; padding: 1rem 1.5rem;
+    background: rgba(0,0,0,0.3); color: var(--gold);
+    border: none; outline: none;
+    font-family: 'Cinzel', serif; font-size: .8rem;
+    letter-spacing: 1px;
+  }
+  .newsletter-form input::placeholder { color: var(--gold-dim); }
+  .newsletter-form button {
+    padding: 1rem 2rem;
+    background: var(--gold); color: var(--red-dark);
+    border: none; cursor: pointer;
+    font-family: 'Cinzel', serif; font-size: .7rem;
+    font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+    transition: background .3s;
+  }
+  .newsletter-form button:hover { background: #e8f000; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 4rem 3rem 2rem;
+    background: var(--red-deep);
+    border-top: 1px solid rgba(200,212,0,0.15);
+  }
+  .footer-inner {
+    max-width: 1200px; margin: 0 auto;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 3rem; margin-bottom: 3rem;
+  }
+  .footer-brand { }
+  .footer-logo {
+    font-family: 'Cinzel Decorative', serif;
+    font-size: 1.3rem; color: var(--gold); margin-bottom: 1rem;
+    display: block; text-decoration: none;
+  }
+  .footer-desc {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .8rem; color: var(--gold-dim);
+    line-height: 1.8; font-weight: 300;
+  }
+  .footer-col h4 {
+    font-size: .65rem; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 1.5rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: .75rem; }
+  .footer-col ul li a {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .8rem; color: var(--gold-dim);
+    text-decoration: none; font-weight: 300;
+    transition: color .3s;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    border-top: 1px solid rgba(200,212,0,0.1);
+    padding-top: 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .footer-copy {
+    font-family: 'Noto Serif JP', serif;
+    font-size: .75rem; color: var(--gold-dim); font-weight: 300;
+  }
+  .footer-socials { display: flex; gap: 1.5rem; }
+  .footer-socials a {
+    color: var(--gold-dim); text-decoration: none;
+    font-size: .75rem; letter-spacing: 2px; text-transform: uppercase;
+    transition: color .3s;
+    font-family: 'Noto Serif JP', serif;
+  }
+  .footer-socials a:hover { color: var(--gold); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero-cta { flex-direction: column; align-items: center; }
+    #categories, #products, #why, #newsletter { padding: 5rem 1.5rem; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    .footer-bottom { flex-direction: column; gap: 1rem; text-align: center; }
+    .jp-deco, .jp-deco-left { display: none; }
+  }
+
+  /* ── ANIMATIONS ON SCROLL ── */
+  .reveal {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Shinobi's <span>Vault</span></a>
+  <ul class="nav-links">
+    <li><a href="#categories">Collections</a></li>
+    <li><a href="#products">Relics</a></li>
+    <li><a href="#why">Our Code</a></li>
+    <li><a href="#newsletter">Join</a></li>
+  </ul>
+  <a href="#products" class="btn btn-primary" style="padding:.6rem 1.5rem; font-size:.65rem;">Shop Now</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-rings"></div>
+  <div class="hero-rings"></div>
+  <div class="hero-rings"></div>
+  <div class="jp-deco">忍者の宝庫</div>
+  <div class="jp-deco-left">アニメ聖地</div>
+
+  <div class="hero-content">
+    <p class="hero-tagline">— Anime Resale Specialists —</p>
+    <h1 class="hero-title">Shinobi's<br><span class="vault">Vault</span></h1>
+    <p class="hero-sub">Get Your Relics Now!!</p>
+    <div class="hero-cta">
+      <a href="#products" class="btn btn-primary">Browse Relics</a>
+      <a href="#categories" class="btn btn-outline">Explore Collections</a>
+    </div>
+  </div>
+
+  <div class="scroll-ind">Scroll</div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <span class="marquee-item">Figures <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Manga <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Merchandise <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Cards <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Apparel <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Statues <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Rare Finds <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Limited Editions <span class="marquee-dot">✦</span></span>
+    <!-- duplicate for seamless loop -->
+    <span class="marquee-item">Figures <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Manga <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Merchandise <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Cards <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Apparel <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Statues <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Rare Finds <span class="marquee-dot">✦</span></span>
+    <span class="marquee-item">Limited Editions <span class="marquee-dot">✦</span></span>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section id="categories">
+  <div class="section-header reveal">
+    <span class="section-label">Browse the Archive</span>
+    <h2 class="section-title">Collections</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="cat-grid">
+    <div class="cat-card reveal">
+      <span class="cat-icon">🗿</span>
+      <h3 class="cat-name">Figures & Statues</h3>
+      <p class="cat-desc">High-quality pre-owned figures, prize figures, scale statues & nendoroids from iconic series.</p>
+      <span class="cat-corner">像</span>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:.1s">
+      <span class="cat-icon">📖</span>
+      <h3 class="cat-name">Manga & Books</h3>
+      <p class="cat-desc">Single volumes, complete runs, and rare first-edition manga in various conditions.</p>
+      <span class="cat-corner">本</span>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:.2s">
+      <span class="cat-icon">🃏</span>
+      <h3 class="cat-name">Trading Cards</h3>
+      <p class="cat-desc">Holographic, rare, and graded cards from Dragon Ball, One Piece, Naruto, and more.</p>
+      <span class="cat-corner">札</span>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:.3s">
+      <span class="cat-icon">👘</span>
+      <h3 class="cat-name">Apparel & Wear</h3>
+      <p class="cat-desc">Vintage tees, hoodies, cosplay gear, and licensed apparel for the devoted fan.</p>
+      <span class="cat-corner">服</span>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:.4s">
+      <span class="cat-icon">🎌</span>
+      <h3 class="cat-name">Merchandise</h3>
+      <p class="cat-desc">Keychains, posters, plushies, pins, and all the accessories a vault should have.</p>
+      <span class="cat-corner">品</span>
+    </div>
+    <div class="cat-card reveal" style="transition-delay:.5s">
+      <span class="cat-icon">💎</span>
+      <h3 class="cat-name">Rare Relics</h3>
+      <p class="cat-desc">Authenticated limited editions, event exclusives, and hard-to-find collector pieces.</p>
+      <span class="cat-corner">宝</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section id="products">
+  <div class="section-header reveal">
+    <span class="section-label">From the Vault</span>
+    <h2 class="section-title">Featured Relics</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="products-grid">
+    <div class="product-card reveal">
+      <div class="product-img">
+        <span>⚔️</span>
+        <div class="product-badge">HOT</div>
+      </div>
+      <div class="product-info">
+        <p class="product-series">Demon Slayer</p>
+        <h3 class="product-name">Tanjiro Kamado 1/7 Scale Figure</h3>
+        <div class="product-footer">
+          <span class="product-price">$89</span>
+          <span class="product-condition">Near Mint</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:.1s">
+      <div class="product-img">
+        <span>🌀</span>
+        <div class="product-badge">RARE</div>
+      </div>
+      <div class="product-info">
+        <p class="product-series">Naruto Shippuden</p>
+        <h3 class="product-name">First Edition Vol. 1-10 Complete Set</h3>
+        <div class="product-footer">
+          <span class="product-price">$145</span>
+          <span class="product-condition">Good</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:.2s">
+      <div class="product-img">
+        <span>⚡</span>
+        <div class="product-badge">NEW IN</div>
+      </div>
+      <div class="product-info">
+        <p class="product-series">Dragon Ball Z</p>
+        <h3 class="product-name">SS Goku Nendoroid #1494</h3>
+        <div class="product-footer">
+          <span class="product-price">$65</span>
+          <span class="product-condition">Like New</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="product-card reveal" style="transition-delay:.3s">
+      <div class="product-img">
+        <span>🏴‍☠️</span>
+      </div>
+      <div class="product-info">
+        <p class="product-series">One Piece</p>
+        <h3 class="product-name">Luffy Gear 5 Limited Edition Card Holo</h3>
+        <div class="product-footer">
+          <span class="product-price">$38</span>
+          <span class="product-condition">Mint</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="view-all-wrap reveal">
+    <a href="#" class="btn btn-outline">View All Relics →</a>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why">
+  <div class="section-header reveal">
+    <span class="section-label">The Shinobi Code</span>
+    <h2 class="section-title">Why Choose Us</h2>
+    <div class="divider"></div>
+  </div>
+
+  <div class="why-grid">
+    <div class="why-item reveal">
+      <span class="why-num">01</span>
+      <span class="why-icon">🔍</span>
+      <h3 class="why-title">Authenticated</h3>
+      <p class="why-text">Every relic is inspected and graded before entering the vault. No fakes. No exceptions.</p>
+    </div>
+    <div class="why-item reveal" style="transition-delay:.15s">
+      <span class="why-num">02</span>
+      <span class="why-icon">💰</span>
+      <h3 class="why-title">Fair Pricing</h3>
+      <p class="why-text">Competitive rates based on real market data. Great deals for the dedicated collector.</p>
+    </div>
+    <div class="why-item reveal" style="transition-delay:.3s">
+      <span class="why-num">03</span>
+      <span class="why-icon">📦</span>
+      <h3 class="why-title">Safe Shipping</h3>
+      <p class="why-text">Carefully packed and tracked. Your relics arrive exactly as described.</p>
+    </div>
+    <div class="why-item reveal" style="transition-delay:.45s">
+      <span class="why-num">04</span>
+      <span class="why-icon">🤝</span>
+      <h3 class="why-title">Fan-First</h3>
+      <p class="why-text">We're collectors too. Built for the community, by someone who understands the passion.</p>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+<section id="newsletter">
+  <div class="newsletter-inner reveal">
+    <p class="newsletter-jp">通知</p>
+    <h2 class="newsletter-title">Join the Inner Circle</h2>
+    <p class="newsletter-sub">Be first to know when rare relics drop. New arrivals, exclusive deals, and vault secrets — straight to your inbox.</p>
+    <div class="newsletter-form">
+      <input type="email" placeholder="your@email.com">
+      <button>Enlist</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="#" class="footer-logo">Shinobi's Vault</a>
+      <p class="footer-desc">Your trusted destination for pre-owned anime merchandise, figures, manga, and rare collectibles. Every piece has a story — find yours.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Shop</h4>
+      <ul>
+        <li><a href="#">Figures</a></li>
+        <li><a href="#">Manga</a></li>
+        <li><a href="#">Cards</a></li>
+        <li><a href="#">Apparel</a></li>
+        <li><a href="#">Rare Relics</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Info</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Grading Guide</a></li>
+        <li><a href="#">Sell to Us</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Shipping Policy</a></li>
+        <li><a href="#">Returns</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2025 Shinobi's Vault. All rights reserved.</p>
+    <div class="footer-socials">
+      <a href="#">Instagram</a>
+      <a href="#">TikTok</a>
+      <a href="#">Twitter</a>
+      <a href="#">Discord</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+  });
+
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Newsletter form
+  document.querySelector('.newsletter-form button').addEventListener('click', () => {
+    const input = document.querySelector('.newsletter-form input');
+    if (input.value) {
+      input.value = '';
+      input.placeholder = '✦ You\'re in the vault ✦';
+    }
+  });
+</script>
+</body>
+</html>
